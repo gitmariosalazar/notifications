@@ -19,7 +19,7 @@ export class NotifyInspeccionAsignadaUseCase {
         `Direccion: ${dto.direccion}.`,
       channel: 'IN_APP',
       priority: 'HIGH',
-      entityType: 'acometidas.solicitud',
+      entityType: 'tramites.solicitud',
       entityId: dto.solicitudId as unknown as string,
       metadata: {
         solicitudId: dto.solicitudId,

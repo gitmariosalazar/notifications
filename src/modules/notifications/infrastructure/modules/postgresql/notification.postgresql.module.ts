@@ -1,7 +1,9 @@
 import { Module } from '@nestjs/common';
 import { NotificationController } from '../../controllers/notification.controller';
+import { AcometidasNotificationController } from '../../controllers/acometidas-notification.controller';
 import { NotificationPostgreSQLPersistence } from '../../repositories/postgresql/notification.postgresql.persistence';
 import { DatabasePersistenceModule } from '../../../../../shared/connections/database/database-persistence.module';
+import { NOTIFICATION_DISPATCHER } from '../../../domain/contracts/notification-dispatcher.interface';
 // Use Cases — Genéricos
 import { SendNotificationUseCase } from '../../../application/usecases/SendNotificationUseCase';
 import { GetUnreadNotificationsUseCase } from '../../../application/usecases/GetUnreadNotificationsUseCase';
@@ -11,6 +13,7 @@ import { MarkAllAsReadUseCase } from '../../../application/usecases/MarkAllAsRea
 import { GetUnreadCountUseCase } from '../../../application/usecases/GetUnreadCountUseCase';
 // Use Cases — Especializados Acometidas (BPMN)
 import { NotifyDocumentosRechazadosUseCase } from '../../../application/usecases/acometidas/NotifyDocumentosRechazadosUseCase';
+import { NotifyDocsAprobadosUseCase } from '../../../application/usecases/acometidas/NotifyDocsAprobadosUseCase';
 import { NotifyInformeRechazadoUseCase } from '../../../application/usecases/acometidas/NotifyInformeRechazadoUseCase';
 import { NotifySuministroActivoUseCase } from '../../../application/usecases/acometidas/NotifySuministroActivoUseCase';
 import { NotifyDocsSubmittedUseCase } from '../../../application/usecases/acometidas/NotifyDocsSubmittedUseCase';
@@ -18,6 +21,9 @@ import { NotifyInspeccionAsignadaUseCase } from '../../../application/usecases/a
 import { NotifyOtInstalacionEmitidaUseCase } from '../../../application/usecases/acometidas/NotifyOtInstalacionEmitidaUseCase';
 import { NotifyInformeSubidoUseCase } from '../../../application/usecases/acometidas/NotifyInformeSubidoUseCase';
 import { NotifyInformeAprobadoUseCase } from '../../../application/usecases/acometidas/NotifyInformeAprobadoUseCase';
+import { NotifyFacturaEmitidaUseCase } from '../../../application/usecases/acometidas/NotifyFacturaEmitidaUseCase';
+import { NotifyPagoConfirmadoUseCase } from '../../../application/usecases/acometidas/NotifyPagoConfirmadoUseCase';
+import { NotifyContratoGeneradoUseCase } from '../../../application/usecases/acometidas/NotifyContratoGeneradoUseCase';
 
 // Proveedores Físicos y Estrategias de Despacho (Strategy Pattern)
 import { EmailSenderProvider } from '../../services/email/email-sender.provider';
@@ -34,7 +40,7 @@ import { NotifyAcometidaConfirmacionUseCase } from '../../../application/usecase
 
 @Module({
   imports: [DatabasePersistenceModule],
-  controllers: [NotificationController],
+  controllers: [NotificationController, AcometidasNotificationController],
   providers: [
     // Inversión de dependencias: la aplicación depende de la abstracción
     {
@@ -43,6 +49,11 @@ import { NotifyAcometidaConfirmacionUseCase } from '../../../application/usecase
     },
     // Use Cases genéricos
     SendNotificationUseCase,
+    // Puerto DIP de despacho: reutiliza la instancia única de SendNotificationUseCase
+    {
+      provide: NOTIFICATION_DISPATCHER,
+      useExisting: SendNotificationUseCase,
+    },
     GetUnreadNotificationsUseCase,
     GetAllNotificationsUseCase,
     MarkAsReadUseCase,
@@ -50,6 +61,7 @@ import { NotifyAcometidaConfirmacionUseCase } from '../../../application/usecase
     GetUnreadCountUseCase,
     // Use Cases BPMN — Acometidas
     NotifyDocumentosRechazadosUseCase,
+    NotifyDocsAprobadosUseCase,
     NotifyInformeRechazadoUseCase,
     NotifySuministroActivoUseCase,
     NotifyDocsSubmittedUseCase,
@@ -57,6 +69,9 @@ import { NotifyAcometidaConfirmacionUseCase } from '../../../application/usecase
     NotifyOtInstalacionEmitidaUseCase,
     NotifyInformeSubidoUseCase,
     NotifyInformeAprobadoUseCase,
+    NotifyFacturaEmitidaUseCase,
+    NotifyPagoConfirmadoUseCase,
+    NotifyContratoGeneradoUseCase,
     NotifyAcometidaConfirmacionUseCase,
     // Use Cases — Auth
     NotifyVerificationCodeUseCase,

@@ -17,7 +17,7 @@ export class NotifyInformeSubidoUseCase {
         'Revise y apruebe/rechace el informe para continuar el flujo.',
       channel: 'IN_APP',
       priority: 'HIGH',
-      entityType: 'acometidas.solicitud',
+      entityType: 'tramites.solicitud',
       entityId: dto.solicitudId as unknown as string,
       metadata: {
         solicitudId: dto.solicitudId,

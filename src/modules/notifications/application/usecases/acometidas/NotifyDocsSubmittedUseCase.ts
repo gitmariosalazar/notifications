@@ -26,52 +26,56 @@ export class NotifyDocsSubmittedUseCase {
 
   async execute(
     dto: SendAcometidaNotificationDto & {
-      numDocumentos:   number;
+      numDocumentos: number;
       numeroSolicitud?: string;
-      tipoAcometida?:  string;
-      tipoPersona?:    string;
-      direccion?:      string;
+      tipoAcometida?: string;
+      tipoPersona?: string;
+      direccion?: string;
       claveCatastral?: string;
     },
   ): Promise<string> {
-    const adminUrl       = process.env.ADMIN_URL ?? 'https://admin.epaa.gob.ec';
+    const adminUrl = process.env.ADMIN_URL ?? 'https://admin.epaa.gob.ec';
     const fechaSolicitud = new Date().toLocaleDateString('es-EC', {
-      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
     });
 
     // Resolver el nombre del analista desde la BD (public.empleados)
-    const nombreAnalista = await this.repository.findUserName(dto.userId) ?? 'Analista';
+    const nombreAnalista =
+      (await this.repository.findUserName(dto.userId)) ?? 'Analista';
 
     return await this.sendNotificationUseCase.execute({
-      userId:   dto.userId,
-      title:    `📋 Nueva Solicitud Asignada — ${dto.numeroSolicitud ?? dto.solicitudId}`,
+      userId: dto.userId,
+      title: `📋 Nueva Solicitud Asignada — ${dto.numeroSolicitud ?? dto.solicitudId}`,
       body:
         `Se le ha asignado la solicitud ${dto.numeroSolicitud ?? dto.solicitudId} ` +
         `con ${dto.numDocumentos} documento(s) adjunto(s). Requiere revisión documental.`,
-      channel:  'EMAIL,IN_APP',   // EMAIL con template HTML + alerta interna
+      channel: 'EMAIL,IN_APP', // EMAIL con template HTML + alerta interna
       priority: 'HIGH',
-      entityType: 'acometidas.solicitud',
-      entityId:   dto.solicitudId as unknown as any,
+      entityType: 'tramites.solicitud',
+      entityId: dto.solicitudId as unknown as any,
       metadata: {
         // ─ Template config ─
-        templateId:   'nueva-solicitud-analista',
+        templateId: 'nueva-solicitud-analista',
         templateVars: {
           nombreAnalista,
           numeroSolicitud: dto.numeroSolicitud ?? dto.solicitudId,
-          tipoAcometida:   dto.tipoAcometida   ?? 'Nueva Acometida de Agua Potable',
-          tipoPersona:     dto.tipoPersona     ?? 'No especificado',
-          direccion:       dto.direccion       ?? 'No especificada',
-          claveCatastral:  dto.claveCatastral  ?? 'No disponible',
-          numDocumentos:   dto.numDocumentos,
+          tipoAcometida: dto.tipoAcometida ?? 'Nueva Acometida de Agua Potable',
+          tipoPersona: dto.tipoPersona ?? 'No especificado',
+          direccion: dto.direccion ?? 'No especificada',
+          claveCatastral: dto.claveCatastral ?? 'No disponible',
+          numDocumentos: dto.numDocumentos,
           fechaSolicitud,
           urlRevision: `${adminUrl}/acometidas/solicitudes/${dto.solicitudId}`,
-          urlPanel:    `${adminUrl}/acometidas/solicitudes`,
+          urlPanel: `${adminUrl}/acometidas/solicitudes`,
         },
         // ─ Audit meta ─
-        solicitudId:  dto.solicitudId,
-        modulo:       'ACOMETIDAS',
-        fase:         'DOCS_SUBMITTED',
-        accion:       'NUEVA_SOLICITUD_ASIGNADA',
+        solicitudId: dto.solicitudId,
+        modulo: 'ACOMETIDAS',
+        fase: 'DOCS_SUBMITTED',
+        accion: 'NUEVA_SOLICITUD_ASIGNADA',
         numDocumentos: dto.numDocumentos,
       },
     });

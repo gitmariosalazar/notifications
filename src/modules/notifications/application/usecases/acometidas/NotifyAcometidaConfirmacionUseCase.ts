@@ -24,19 +24,22 @@ export class NotifyAcometidaConfirmacionUseCase {
   ) {}
 
   async execute(dto: {
-    userId:           string;
-    solicitudId:      string;
-    nombre:           string;
-    numeroSolicitud:  string;
-    tipoAcometida?:   string;
-    tipoPersona?:     string;
-    direccion?:       string;
-    claveCatastral?:  string;
-    numDocumentos?:   number;
+    userId: string;
+    solicitudId: string;
+    nombre: string;
+    numeroSolicitud: string;
+    tipoAcometida?: string;
+    tipoPersona?: string;
+    direccion?: string;
+    claveCatastral?: string;
+    numDocumentos?: number;
   }): Promise<string> {
-    const portalUrl   = process.env.PORTAL_URL ?? 'https://portal.epaa.gob.ec';
+    const portalUrl = process.env.PORTAL_URL ?? 'https://portal.epaa.gob.ec';
     const fechaSolicitud = new Date().toLocaleDateString('es-EC', {
-      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
     });
 
     this.logger.log(
@@ -44,35 +47,35 @@ export class NotifyAcometidaConfirmacionUseCase {
     );
 
     return this.sendNotificationUseCase.execute({
-      userId:   dto.userId,
-      title:    `✅ Solicitud #${dto.numeroSolicitud} recibida — EPAA`,
+      userId: dto.userId,
+      title: `✅ Solicitud #${dto.numeroSolicitud} recibida — EPAA`,
       body:
         `Tu solicitud de nueva acometida N° ${dto.numeroSolicitud} fue registrada correctamente. ` +
         `Un analista EPAA la revisará en los próximos días hábiles.`,
-      channel:  'EMAIL,IN_APP',
+      channel: 'EMAIL,IN_APP',
       priority: 'NORMAL',
-      entityType: 'acometidas.solicitud',
-      entityId:   dto.solicitudId as any,
+      entityType: 'tramites.solicitud',
+      entityId: dto.solicitudId as any,
       metadata: {
         // ─ Template config ─
         templateId: 'solicitud-acometida-confirmacion',
         templateVars: {
-          nombre:          dto.nombre,
+          nombre: dto.nombre,
           numeroSolicitud: dto.numeroSolicitud,
-          tipoAcometida:   dto.tipoAcometida   ?? 'Nueva Acometida de Agua Potable',
-          tipoPersona:     dto.tipoPersona     ?? 'No especificado',
-          direccion:       dto.direccion       ?? 'No especificada',
-          claveCatastral:  dto.claveCatastral  ?? 'No disponible',
-          numDocumentos:   dto.numDocumentos   ?? 0,
+          tipoAcometida: dto.tipoAcometida ?? 'Nueva Acometida de Agua Potable',
+          tipoPersona: dto.tipoPersona ?? 'No especificado',
+          direccion: dto.direccion ?? 'No especificada',
+          claveCatastral: dto.claveCatastral ?? 'No disponible',
+          numDocumentos: dto.numDocumentos ?? 0,
           fechaSolicitud,
           portalUrl,
-          urlSeguimiento:  `${portalUrl}/requests/nueva_acometida/tracking`,
+          urlSeguimiento: `${portalUrl}/requests/nueva_acometida/tracking`,
         },
         // ─ Audit meta ─
-        solicitudId:  dto.solicitudId,
-        modulo:       'ACOMETIDAS',
-        fase:         'CONFIRMACION_RECEPCION',
-        accion:       'SOLICITUD_ENVIADA',
+        solicitudId: dto.solicitudId,
+        modulo: 'ACOMETIDAS',
+        fase: 'CONFIRMACION_RECEPCION',
+        accion: 'SOLICITUD_ENVIADA',
       },
     });
   }

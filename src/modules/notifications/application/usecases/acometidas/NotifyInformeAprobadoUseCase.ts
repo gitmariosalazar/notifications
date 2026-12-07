@@ -17,7 +17,7 @@ export class NotifyInformeAprobadoUseCase {
         'El proceso continuara a la siguiente fase administrativa.',
       channel: 'EMAIL,WHATSAPP,IN_APP',
       priority: 'HIGH',
-      entityType: 'acometidas.solicitud',
+      entityType: 'tramites.solicitud',
       entityId: dto.solicitudId as unknown as string,
       metadata: {
         solicitudId: dto.solicitudId,

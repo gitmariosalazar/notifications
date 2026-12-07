@@ -6,7 +6,7 @@ import { SendAcometidaNotificationDto } from '../../dto/request/send-notificatio
  * BPMN Punto 3 — Notificación de suministro activo (estado final).
  * Se dispara desde: cadastral.register_and_activate.
  * Destinatario: el CLIENTE — cierra el proceso BPMN desde su perspectiva.
- * 
+ *
  * Enfoque SOLID:
  *  - Delega en SendNotificationUseCase para aprovechar despacho físico por EMAIL
  *    y WebSockets unificados con registro automático de logs.
@@ -18,16 +18,20 @@ export class NotifySuministroActivoUseCase {
   ) {}
 
   async execute(
-    dto: SendAcometidaNotificationDto & { numeroCuenta: string; numeroMedidor: string },
+    dto: SendAcometidaNotificationDto & {
+      numeroCuenta: string;
+      numeroMedidor: string;
+    },
   ): Promise<string> {
     return await this.sendNotificationUseCase.execute({
       userId: dto.userId,
       title: '✅ ¡Suministro de Agua Activado!',
-      body: `Su nueva acometida ha sido instalada y activada exitosamente. ` +
+      body:
+        `Su nueva acometida ha sido instalada y activada exitosamente. ` +
         `Número de cuenta: ${dto.numeroCuenta} — Número de medidor: ${dto.numeroMedidor}. Bienvenido a los servicios de EPAA-AA.`,
       channel: 'EMAIL,WHATSAPP,IN_APP', // Despacho multicanal simultáneo oficial al cliente
       priority: 'URGENT',
-      entityType: 'acometidas.solicitud',
+      entityType: 'tramites.solicitud',
       entityId: dto.solicitudId as unknown as any,
       metadata: {
         solicitudId: dto.solicitudId,

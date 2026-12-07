@@ -19,7 +19,7 @@ export class NotifyOtInstalacionEmitidaUseCase {
         'Revise su bandeja para proceder con la ejecucion en campo.',
       channel: 'IN_APP',
       priority: 'HIGH',
-      entityType: 'acometidas.solicitud',
+      entityType: 'tramites.solicitud',
       entityId: dto.solicitudId as unknown as string,
       metadata: {
         solicitudId: dto.solicitudId,

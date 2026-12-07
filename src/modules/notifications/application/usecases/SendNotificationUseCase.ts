@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { INotificationRepository } from '../../domain/contracts/notification.interface.repository';
 import { INotificationChannelSender } from '../../domain/contracts/channel-sender.interface';
+import { INotificationDispatcher } from '../../domain/contracts/notification-dispatcher.interface';
 import { SendNotificationDto } from '../dto/request/send-notification.dto';
 
 /**
@@ -14,7 +15,7 @@ import { SendNotificationDto } from '../dto/request/send-notification.dto';
  *  - DIP (Dependency Inversion Principle): Depende exclusivamente de abstracciones (interfaces), no de detalles.
  */
 @Injectable()
-export class SendNotificationUseCase {
+export class SendNotificationUseCase implements INotificationDispatcher {
   private readonly logger = new Logger(SendNotificationUseCase.name);
 
   constructor(
